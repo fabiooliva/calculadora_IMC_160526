@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de IMC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      height: 100vh;
+      background-color: #f4f4f9;
+      transition: background-color 0.5s ease;
+    }
+
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 300px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .result {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .image-container img {
+      max-width: 100px;
+      margin-top: 10px;
+    }
+
+    .cardapio, .exercicios {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .cardapio ul, .exercicios ul {
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Calculadora de IMC</h1>
+    <label for="genero">Gênero:</label>
+    <select id="genero">
+      <option value="masculino">Masculino</option>
+      <option value="feminino">Feminino</option>
+    </select>
+
+    <label for="altura">Altura (em metros):</label>
+    <input type="number" id="altura" step="0.01" placeholder="Ex: 1.75">
+
+    <label for="peso">Peso (em kg):</label>
+    <input type="number" id="peso" placeholder="Ex: 70">
+
+    <button onclick="calcularIMC()">Calcular IMC</button>
+
+    <div class="result" id="resultado"></div>
+    <div class="image-container" id="imagem"></div>
+    <div class="cardapio" id="cardapio"></div>
+    <div class="exercicios" id="exercicios"></div>
+    <button onclick="gerarPDF()">Programa Saúde</button>
+  </div>
+
+  <script>
+    function calcularIMC() {
+      const altura = parseFloat(document.getElementById('altura').value);
+      const peso = parseFloat(document.getElementById('peso').value);
+      const genero = document.getElementById('genero').value;
+      const resultado = document.getElementById('resultado');
+      const imagem = document.getElementById('imagem');
+      const cardapio = document.getElementById('cardapio');
+      const exercicios = document.getElementById('exercicios');
+
+      if (isNaN(altura) || isNaN(peso) || altura <= 0 || peso <= 0) {
+        resultado.textContent = 'Por favor, insira valores válidos.';
+        resultado.style.color = 'red';
+        return;
+      }
+
+      const imc = (peso / (altura * altura)).toFixed(2);
+
+      let classificacao = '';
+      let cor = '';
+      let imgSrc = '';
+      let sugestaoCardapio = '';
+      let sugestaoExercicios = '';
+
+      if (imc < 18.5) {
+        classificacao = 'Abaixo do peso';
+        cor = 'yellow';
+        imgSrc = 'https://via.placeholder.com/100x150?text=Magra';
+        sugestaoCardapio = gerarCardapio('engordar', genero);
+        sugestaoExercicios = gerarExercicios('leve');
+      } else if (imc < 24.9) {
+        classificacao = 'Peso normal';
+        cor = 'green';
+        imgSrc = 'https://via.placeholder.com/100x150?text=Saudável';
+        sugestaoCardapio = gerarCardapio('manter', genero);
+        sugestaoExercicios = gerarExercicios('moderado');
+      } else {
+        classificacao = 'Sobrepeso ou Obesidade';
+        cor = 'red';
+        imgSrc = 'https://via.placeholder.com/100x150?text=Obeso';
+        sugestaoCardapio = gerarCardapio('emagrecer', genero);
+        sugestaoExercicios = gerarExercicios('intenso');
+      }
+
+      document.body.style.backgroundColor = cor;
+      resultado.textContent = `Seu IMC é ${imc} (${classificacao}).`;
+      imagem.innerHTML = `<img src="${imgSrc}" alt="${classificacao}">`;
+      cardapio.innerHTML = `<h3>Cardápio Diário:</h3><ul>${sugestaoCardapio}</ul>`;
+      exercicios.innerHTML = `<h3>Exercícios:</h3><ul>${sugestaoExercicios}</ul>`;
+    }
+
+    function gerarCardapio(objetivo, genero) {
+      const alimentos = {
+        engordar: ['Arroz (200g)', 'Feijão (150g)', 'Frango (200g)', 'Batata Doce (100g)', 'Abacate (50g)'],
+        manter: ['Arroz (150g)', 'Feijão (100g)', 'Frango (150g)', 'Salada (100g)', 'Fruta (1 unidade)'],
+        emagrecer: ['Salada (200g)', 'Peixe (150g)', 'Ovo (2 unidades)', 'Fruta (1 unidade)', 'Iogurte Natural (100g)']
+      };
+      return alimentos[objetivo].map(item => `<li>${item}</li>`).join('');
+    }
+
+    function gerarExercicios(intensidade) {
+      const exercicios = {
+        leve: ['Alongamento (5 min)', 'Caminhada (10 min)', 'Polichinelos (5 min)'],
+        moderado: ['Corrida leve (10 min)', 'Flexões (10 repetições)', 'Agachamentos (15 repetições)'],
+        intenso: ['Corrida intensa (15 min)', 'Burpees (10 repetições)', 'Prancha (1 min)']
+      };
+      return exercicios[intensidade].map(item => `<li>${item}</li>`).join('');
+    }
+
+    function gerarPDF() {
+      alert('Função para gerar PDF ainda será implementada.');
+    }
+  </script>
+</body>
+</html>
