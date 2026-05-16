@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculadora de IMC</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
     body {
-      font-family: Arial, sans-serif;
+      font-family: 'Roboto', sans-serif;
       margin: 0;
       padding: 0;
       display: flex;
@@ -14,12 +16,14 @@
       align-items: center;
       flex-direction: column;
       height: 100vh;
-      background-color: #f4f4f9;
+      background: url('https://via.placeholder.com/1920x1080?text=Vida+Saudável') no-repeat center center fixed;
+      background-size: cover;
+      color: #333;
       transition: background-color 0.5s ease;
     }
 
     .container {
-      background: #fff;
+      background: rgba(255, 255, 255, 0.9);
       padding: 20px;
       border-radius: 8px;
       box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
@@ -28,22 +32,25 @@
     }
 
     h1 {
-      font-size: 24px;
+      font-size: 28px;
       margin-bottom: 20px;
+      font-weight: 700;
+      color: #007BFF;
     }
 
     label {
       display: block;
       margin: 10px 0 5px;
-      font-weight: bold;
+      font-weight: 500;
     }
 
     input, select {
       width: 100%;
-      padding: 8px;
+      padding: 10px;
       margin-bottom: 15px;
       border: 1px solid #ccc;
       border-radius: 4px;
+      font-size: 16px;
     }
 
     button {
@@ -54,6 +61,7 @@
       border-radius: 4px;
       cursor: pointer;
       font-size: 16px;
+      font-weight: 500;
     }
 
     button:hover {
@@ -64,11 +72,6 @@
       margin-top: 15px;
       font-size: 18px;
       font-weight: bold;
-    }
-
-    .image-container img {
-      max-width: 100px;
-      margin-top: 10px;
     }
 
     .cardapio, .exercicios {
@@ -97,12 +100,11 @@
     <input type="number" id="peso" placeholder="Ex: 70">
 
     <button onclick="calcularIMC()">Calcular IMC</button>
+    <button onclick="atualizarCardapio()">Atualizar Cardápio</button>
 
     <div class="result" id="resultado"></div>
-    <div class="image-container" id="imagem"></div>
     <div class="cardapio" id="cardapio"></div>
     <div class="exercicios" id="exercicios"></div>
-    <button onclick="gerarPDF()">Programa Saúde</button>
   </div>
 
   <script>
@@ -110,14 +112,9 @@
       const altura = parseFloat(document.getElementById('altura').value);
       const peso = parseFloat(document.getElementById('peso').value);
       const genero = document.getElementById('genero').value;
-      const resultado = document.getElementById('resultado');
-      const imagem = document.getElementById('imagem');
-      const cardapio = document.getElementById('cardapio');
-      const exercicios = document.getElementById('exercicios');
 
       if (isNaN(altura) || isNaN(peso) || altura <= 0 || peso <= 0) {
-        resultado.textContent = 'Por favor, insira valores válidos.';
-        resultado.style.color = 'red';
+        alert('Por favor, insira valores válidos.');
         return;
       }
 
@@ -125,57 +122,85 @@
 
       let classificacao = '';
       let cor = '';
-      let imgSrc = '';
       let sugestaoCardapio = '';
       let sugestaoExercicios = '';
 
       if (imc < 18.5) {
         classificacao = 'Abaixo do peso';
         cor = 'yellow';
-        imgSrc = 'https://via.placeholder.com/100x150?text=Magra';
         sugestaoCardapio = gerarCardapio('engordar', genero);
-        sugestaoExercicios = gerarExercicios('leve');
+        sugestaoExercicios = gerarExercicios();
       } else if (imc < 24.9) {
         classificacao = 'Peso normal';
         cor = 'green';
-        imgSrc = 'https://via.placeholder.com/100x150?text=Saudável';
         sugestaoCardapio = gerarCardapio('manter', genero);
-        sugestaoExercicios = gerarExercicios('moderado');
+        sugestaoExercicios = gerarExercicios();
       } else {
         classificacao = 'Sobrepeso ou Obesidade';
         cor = 'red';
-        imgSrc = 'https://via.placeholder.com/100x150?text=Obeso';
         sugestaoCardapio = gerarCardapio('emagrecer', genero);
-        sugestaoExercicios = gerarExercicios('intenso');
+        sugestaoExercicios = gerarExercicios();
       }
 
       document.body.style.backgroundColor = cor;
-      resultado.textContent = `Seu IMC é ${imc} (${classificacao}).`;
-      imagem.innerHTML = `<img src="${imgSrc}" alt="${classificacao}">`;
-      cardapio.innerHTML = `<h3>Cardápio Diário:</h3><ul>${sugestaoCardapio}</ul>`;
-      exercicios.innerHTML = `<h3>Exercícios:</h3><ul>${sugestaoExercicios}</ul>`;
+      document.getElementById('resultado').textContent = `Seu IMC é ${imc} (${classificacao}).`;
+      document.getElementById('cardapio').innerHTML = `<h3>Cardápio Diário:</h3>${sugestaoCardapio}`;
+      document.getElementById('exercicios').innerHTML = `<h3>Exercícios:</h3>${sugestaoExercicios}`;
     }
 
     function gerarCardapio(objetivo, genero) {
-      const alimentos = {
-        engordar: ['Arroz (200g)', 'Feijão (150g)', 'Frango (200g)', 'Batata Doce (100g)', 'Abacate (50g)'],
-        manter: ['Arroz (150g)', 'Feijão (100g)', 'Frango (150g)', 'Salada (100g)', 'Fruta (1 unidade)'],
-        emagrecer: ['Salada (200g)', 'Peixe (150g)', 'Ovo (2 unidades)', 'Fruta (1 unidade)', 'Iogurte Natural (100g)']
+      const cardapios = {
+        engordar: {
+          cafe: ['Pão integral com manteiga (150 kcal)', 'Vitamina de abacate (200 kcal)'],
+          almoco: ['Arroz (200g - 250 kcal)', 'Feijão (150g - 150 kcal)', 'Frango grelhado (200g - 300 kcal)'],
+          jantar: ['Batata doce (150g - 130 kcal)', 'Ovo cozido (2 unidades - 140 kcal)']
+        },
+        manter: {
+          cafe: ['Iogurte natural com granola (180 kcal)', 'Fruta (1 unidade - 80 kcal)'],
+          almoco: ['Arroz integral (150g - 200 kcal)', 'Peixe grelhado (150g - 250 kcal)', 'Salada variada (100 kcal)'],
+          jantar: ['Sopa de legumes (200 kcal)', 'Torrada integral (2 unidades - 120 kcal)']
+        },
+        emagrecer: {
+          cafe: ['Ovo mexido (2 unidades - 140 kcal)', 'Café preto sem açúcar (0 kcal)'],
+          almoco: ['Salada com frango desfiado (200 kcal)', 'Legumes cozidos (150 kcal)'],
+          jantar: ['Sopa de abóbora (150 kcal)', 'Chá verde (0 kcal)']
+        }
       };
-      return alimentos[objetivo].map(item => `<li>${item}</li>`).join('');
+
+      const cardapio = cardapios[objetivo];
+      return `
+        <ul>
+          <li><strong>Café da manhã:</strong> ${cardapio.cafe.join(', ')}</li>
+          <li><strong>Almoço:</strong> ${cardapio.almoco.join(', ')}</li>
+          <li><strong>Jantar:</strong> ${cardapio.jantar.join(', ')}</li>
+        </ul>
+      `;
     }
 
-    function gerarExercicios(intensidade) {
-      const exercicios = {
-        leve: ['Alongamento (5 min)', 'Caminhada (10 min)', 'Polichinelos (5 min)'],
-        moderado: ['Corrida leve (10 min)', 'Flexões (10 repetições)', 'Agachamentos (15 repetições)'],
-        intenso: ['Corrida intensa (15 min)', 'Burpees (10 repetições)', 'Prancha (1 min)']
-      };
-      return exercicios[intensidade].map(item => `<li>${item}</li>`).join('');
+    function gerarExercicios() {
+      const exercicios = [
+        'Flexões (3 séries de 10 repetições)',
+        'Agachamentos (3 séries de 15 repetições)',
+        'Prancha (3 séries de 30 segundos)',
+        'Polichinelos (3 séries de 20 repetições)'
+      ];
+      return `<ul>${exercicios.map(ex => `<li>${ex}</li>`).join('')}</ul>`;
     }
 
-    function gerarPDF() {
-      alert('Função para gerar PDF ainda será implementada.');
+    function atualizarCardapio() {
+      const genero = document.getElementById('genero').value;
+      const resultado = document.getElementById('resultado').textContent;
+
+      if (!resultado) {
+        alert('Calcule o IMC primeiro para atualizar o cardápio.');
+        return;
+      }
+
+      const objetivo = resultado.includes('Abaixo do peso') ? 'engordar' :
+                       resultado.includes('Peso normal') ? 'manter' : 'emagrecer';
+
+      const novoCardapio = gerarCardapio(objetivo, genero);
+      document.getElementById('cardapio').innerHTML = `<h3>Cardápio Diário:</h3>${novoCardapio}`;
     }
   </script>
 </body>
